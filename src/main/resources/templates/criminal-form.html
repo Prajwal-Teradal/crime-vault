@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Add / Edit Criminal | CrimeVault</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f9fafc;
+            margin: 0;
+        }
+
+        .page-container {
+            margin: 80px auto;
+            max-width: 700px;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            margin-top: 20px;
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<div class="page-container">
+    <h1 th:text="${criminal.id == null} ? 'Add New Criminal' : 'Edit Criminal'"></h1>
+
+    <form th:action="@{/criminals/save}" th:object="${criminal}" method="post">
+        <input type="hidden" th:field="*{id}" />
+
+        <label>Name:</label>
+        <input type="text" th:field="*{name}" required>
+
+        <label>Date of Birth:</label>
+        <input type="date" th:field="*{dob}" required>
+
+        <label>Gender:</label>
+        <select th:field="*{gender}" required>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label>Contact Number:</label>
+        <input type="text" th:field="*{contactNumber}" required>
+
+        <label>Address:</label>
+        <textarea th:field="*{address}" required></textarea>
+
+        <label>Status:</label>
+        <input type="text" th:field="*{status}" required>
+
+        <button type="submit">Save Criminal</button>
+    </form>
+</div>
+
+<div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>

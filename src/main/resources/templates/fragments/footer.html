@@ -1,0 +1,44 @@
+<!-- templates/fragments/footer.html -->
+<footer th:fragment="footer" class="footer">
+    <div class="footer-container">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>🛡️ CrimeVault</h3>
+                <p>Crime Record Management System</p>
+                <p>Efficiently manage crime-related data</p>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a th:href="@{/home}">Home</a></li>
+                    <li><a th:href="@{/criminals}">Criminals</a></li>
+                    <li><a th:href="@{/victim/list}">Victims</a></li>
+                    <li><a th:href="@{/police/list}">Police Officers</a></li>
+                    <li><a th:href="@{/case/list}">Crime Cases</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h4>More</h4>
+                <ul>
+                    <li><a th:href="@{/court/list}">Courts</a></li>
+                    <li><a th:href="@{/evidence/list}">Evidence</a></li>
+                    <li><a th:href="@{/about}">About</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Information</h4>
+                <p>Developed by: <b>Prajwal</b></p>
+                <p>Semester: 4th Sem</p>
+                <p>Project: DBMS Mini Project</p>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2025 CrimeVault. All Rights Reserved.</p>
+        </div>
+    </div>
+</footer>
+

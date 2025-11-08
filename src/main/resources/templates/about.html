@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>About | CrimeVault</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+</head>
+<body>
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<div class="page-container">
+    <h1 style="font-size: 2em; font-weight: 700;">About CrimeVault</h1>
+    <p style="margin-top: 20px; max-width: 800px; margin-left: auto; margin-right: auto;">
+        <b>CrimeVault</b> is a simple web-based Criminal Record Management System built using
+        <b>Spring Boot, MySQL, and Thymeleaf.</b> It allows users to store, view, search, edit,
+        and delete criminal records efficiently.
+    </p>
+
+    <p style="margin-top: 20px;">Developed by: <b>Prajwal</b></p>
+    <p>Semester: 4th Sem - DBMS Mini Project</p>
+
+</div>
+
+<div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>

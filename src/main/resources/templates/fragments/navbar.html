@@ -1,0 +1,26 @@
+<!-- templates/fragments/navbar.html -->
+<nav th:fragment="navbar" class="navbar">
+    <div class="navbar-container">
+        <div class="navbar-logo">
+            <span class="logo-icon">🛡️</span>
+            <span class="logo-text">CrimeVault</span>
+        </div>
+
+        <ul class="navbar-links">
+            <li><a th:href="@{/home}">Home</a></li>
+            <li><a th:href="@{/criminals}">Criminals</a></li>
+            <li><a th:href="@{/victim/list}">Victims</a></li>
+            <li><a th:href="@{/police/list}">Police Officers</a></li>
+            <li><a th:href="@{/case/list}">Crime Cases</a></li>
+            <li><a th:href="@{/court/list}">Courts</a></li>
+            <li><a th:href="@{/evidence/list}">Evidence</a></li>
+            <li><a th:href="@{/about}">About</a></li>
+        </ul>
+
+        <div class="navbar-action">
+            <form th:action="@{/logout}" method="post" style="display: inline;">
+                <button type="submit" class="cta-button" style="background: #dc3545; border: none; cursor: pointer;">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>

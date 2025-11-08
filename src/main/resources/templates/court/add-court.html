@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Add / Edit Court Hearing | CrimeVault</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f9fafc;
+            margin: 0;
+        }
+
+        .page-container {
+            margin: 80px auto;
+            max-width: 700px;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            margin-top: 20px;
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<div class="page-container">
+    <h1 th:text="${hearing.id == null} ? 'Add New Court Hearing' : 'Edit Court Hearing'"></h1>
+
+    <form th:action="${hearing.id == null ? '/court/add' : '/court/update/' + hearing.id}" 
+          th:object="${hearing}" method="post">
+        <input type="hidden" th:field="*{id}" />
+
+        <label>Crime Case:</label>
+        <select name="caseId" required>
+            <option value="">Select Case</option>
+            <option th:each="case : ${cases}" 
+                    th:value="${case.id}" 
+                    th:text="${case.title + ' (ID: ' + case.id + ')'}"
+                    th:selected="${hearing.crimeCase != null && hearing.crimeCase.id == case.id}"></option>
+        </select>
+
+        <label>Court Name:</label>
+        <input type="text" th:field="*{courtName}" required>
+
+        <label>Judge Name:</label>
+        <input type="text" th:field="*{judgeName}" required>
+
+        <label>Hearing Date:</label>
+        <input type="date" th:field="*{hearingDate}" required>
+
+        <label>Verdict:</label>
+        <input type="text" th:field="*{verdict}" placeholder="Leave empty if pending">
+
+        <label>Remarks:</label>
+        <textarea th:field="*{remarks}" rows="4"></textarea>
+
+        <label>Status:</label>
+        <select th:field="*{status}" required>
+            <option value="Scheduled">Scheduled</option>
+            <option value="Completed">Completed</option>
+            <option value="Postponed">Postponed</option>
+        </select>
+
+        <button type="submit">Save Hearing</button>
+    </form>
+</div>
+
+<div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>
+

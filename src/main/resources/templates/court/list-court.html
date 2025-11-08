@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Court Hearings | CrimeVault</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f9fafc;
+            margin: 0;
+        }
+
+        .page-container {
+            padding: 80px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            text-align: left;
+            padding: 12px;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+
+        tr:hover {
+            background-color: #f2f2f2;
+        }
+
+        a {
+            color: #007bff;
+            text-decoration: none;
+            margin: 0 5px;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .add-button {
+            background-color: #28a745;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        .add-button:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<div class="page-container">
+    <h1>Court Hearings</h1>
+    <a th:href="@{/court/add}" class="add-button">+ Add New Hearing</a>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Case</th>
+            <th>Court Name</th>
+            <th>Judge Name</th>
+            <th>Hearing Date</th>
+            <th>Verdict</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="hearing : ${hearings}">
+            <td th:text="${hearing.id}"></td>
+            <td th:text="${hearing.crimeCase != null ? hearing.crimeCase.title : 'N/A'}"></td>
+            <td th:text="${hearing.courtName}"></td>
+            <td th:text="${hearing.judgeName}"></td>
+            <td th:text="${hearing.hearingDate}"></td>
+            <td th:text="${hearing.verdict != null ? hearing.verdict : 'Pending'}"></td>
+            <td th:text="${hearing.status}"></td>
+            <td>
+                <a th:href="@{'/court/edit/' + ${hearing.id}}">Edit</a> |
+                <a th:href="@{'/court/delete/' + ${hearing.id}}" onclick="return confirm('Delete this hearing?')">Delete</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>
+

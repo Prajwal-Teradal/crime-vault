@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Add / Edit Crime Case | CrimeVault</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f9fafc;
+            margin: 0;
+        }
+
+        .page-container {
+            margin: 80px auto;
+            max-width: 700px;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        select[multiple] {
+            height: 100px;
+        }
+
+        button {
+            margin-top: 20px;
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<div class="page-container">
+    <h1 th:text="${crimeCase.id == null} ? 'Add New Crime Case' : 'Edit Crime Case'"></h1>
+
+    <form th:action="${crimeCase.id == null ? '/case/add' : '/case/update/' + crimeCase.id}" 
+          th:object="${crimeCase}" method="post">
+        <input type="hidden" th:field="*{id}" />
+
+        <label>Title:</label>
+        <input type="text" th:field="*{title}" required>
+
+        <label>Crime Type:</label>
+        <input type="text" th:field="*{crimeType}" required>
+
+        <label>Description:</label>
+        <textarea th:field="*{description}" rows="4"></textarea>
+
+        <label>Crime Date:</label>
+        <input type="date" th:field="*{crimeDate}" required>
+
+        <label>Date Reported:</label>
+        <input type="date" th:field="*{dateReported}" required>
+
+        <label>Location:</label>
+        <input type="text" th:field="*{location}" required>
+
+        <label>Status:</label>
+        <select th:field="*{status}" required>
+            <option value="Open">Open</option>
+            <option value="Under Investigation">Under Investigation</option>
+            <option value="Evidence Collected">Evidence Collected</option>
+            <option value="Resolved">Resolved</option>
+        </select>
+
+        <label>Assigned Police Officer:</label>
+        <select name="officerId">
+            <option value="">Select Officer</option>
+            <option th:each="officer : ${officers}" 
+                    th:value="${officer.id}" 
+                    th:text="${officer.name + ' - ' + officer.rank}"
+                    th:selected="${crimeCase.assignedPoliceOfficer != null && crimeCase.assignedPoliceOfficer.id == officer.id}"></option>
+        </select>
+
+        <label>Associated Criminals (Hold Ctrl/Cmd to select multiple):</label>
+        <select name="criminalIds" multiple>
+            <option th:each="criminal : ${criminals}" 
+                    th:value="${criminal.id}" 
+                    th:text="${criminal.name}"
+                    th:selected="${crimeCase.associatedCriminals != null && crimeCase.associatedCriminals.contains(criminal)}"></option>
+        </select>
+
+        <label>Victims (Hold Ctrl/Cmd to select multiple):</label>
+        <select name="victimIds" multiple>
+            <option th:each="victim : ${victims}" 
+                    th:value="${victim.id}" 
+                    th:text="${victim.name}"
+                    th:selected="${crimeCase.victims != null && crimeCase.victims.contains(victim)}"></option>
+        </select>
+
+        <button type="submit">Save Case</button>
+    </form>
+</div>
+
+<div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>
+

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Add / Edit Evidence | CrimeVault</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f9fafc;
+            margin: 0;
+        }
+
+        .page-container {
+            margin: 80px auto;
+            max-width: 700px;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            margin-top: 20px;
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<div class="page-container">
+    <h1 th:text="${evidence.id == null} ? 'Add New Evidence' : 'Edit Evidence'"></h1>
+
+    <form th:action="${evidence.id == null ? '/evidence/add' : '/evidence/update/' + evidence.id}" 
+          th:object="${evidence}" method="post">
+        <input type="hidden" th:field="*{id}" />
+
+        <label>Crime Case:</label>
+        <select name="caseId" required>
+            <option value="">Select Case</option>
+            <option th:each="case : ${cases}" 
+                    th:value="${case.id}" 
+                    th:text="${case.title + ' (ID: ' + case.id + ')'}"
+                    th:selected="${evidence.associatedCrimeCase != null && evidence.associatedCrimeCase.id == case.id}"></option>
+        </select>
+
+        <label>Evidence Name:</label>
+        <input type="text" th:field="*{name}" required>
+
+        <label>Type:</label>
+        <select th:field="*{type}" required>
+            <option value="Weapon">Weapon</option>
+            <option value="Document">Document</option>
+            <option value="Photo">Photo</option>
+            <option value="Video">Video</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label>Description:</label>
+        <textarea th:field="*{description}" rows="4"></textarea>
+
+        <label>Collected Date:</label>
+        <input type="date" th:field="*{collectedDate}" required>
+
+        <button type="submit">Save Evidence</button>
+    </form>
+</div>
+
+<div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>
+
