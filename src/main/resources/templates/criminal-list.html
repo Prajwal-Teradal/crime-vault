@@ -14,6 +14,42 @@
             padding: 80px;
         }
 
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .filters label {
+            font-weight: bold;
+            display: block;
+        }
+
+        .filters input, .filters select {
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            width: 200px;
+        }
+
+        .filters button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .filters button:hover {
+            background-color: #0056b3;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -62,6 +98,24 @@
         .add-button:hover {
             background-color: #218838;
         }
+
+        .thumbnail {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+
+        ul.inline-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        ul.inline-list li {
+            margin: 4px 0;
+        }
     </style>
 </head>
 <body>
@@ -71,28 +125,70 @@
     <h1>Criminal Records</h1>
     <a href="/criminals/add" class="add-button">+ Add New Criminal</a>
 
+    <form class="filters" method="get" th:action="@{/criminals}">
+        <div>
+            <label for="name">Name</label>
+            <input id="name" type="text" name="name" th:value="${nameFilter}">
+        </div>
+        <div>
+            <label for="crimeType">Crime Type</label>
+            <input id="crimeType" type="text" name="crimeType" th:value="${crimeTypeFilter}">
+        </div>
+        <div>
+            <label for="caseId">Case</label>
+            <select id="caseId" name="caseId">
+                <option value="">All Cases</option>
+                <option th:each="case : ${cases}"
+                        th:value="${case.id}"
+                        th:text="${case.title + ' (ID: ' + case.id + ')'}"
+                        th:selected="${caseFilter != null and case.id == caseFilter}"></option>
+            </select>
+        </div>
+        <div>
+            <button type="submit">Search</button>
+        </div>
+    </form>
+
     <table>
         <thead>
         <tr>
-            <th>ID</th>
+            <th>Photo</th>
             <th>Name</th>
             <th>DOB</th>
             <th>Gender</th>
             <th>Contact</th>
             <th>Address</th>
             <th>Status</th>
+            <th>Linked Cases</th>
             <th>Actions</th>
         </tr>
         </thead>
         <tbody>
+        <tr th:if="${criminals.isEmpty()}">
+            <td colspan="9">No records found.</td>
+        </tr>
         <tr th:each="criminal : ${criminals}">
-            <td th:text="${criminal.id}"></td>
+            <td>
+                <img th:if="${criminal.photoPath != null}"
+                     th:src="@{'/uploads/' + ${criminal.photoPath}}"
+                     alt="Criminal Photo" class="thumbnail">
+                <span th:if="${criminal.photoPath == null}">N/A</span>
+            </td>
             <td th:text="${criminal.name}"></td>
             <td th:text="${criminal.dob}"></td>
             <td th:text="${criminal.gender}"></td>
             <td th:text="${criminal.contactNumber}"></td>
             <td th:text="${criminal.address}"></td>
             <td th:text="${criminal.status}"></td>
+            <td>
+                <ul class="inline-list">
+                    <li th:each="case : ${criminal.crimeCases}">
+                        <a th:href="@{'/case/view/' + ${case.id}}"
+                           th:text="${case.title}"></a>
+                    </li>
+                    <li th:if="${criminal.crimeCases.isEmpty()}">No linked cases</li>
+                </ul>
+            </td>
             <td>
                 <a th:href="@{'/criminals/edit/' + ${criminal.id}}">Edit</a> |
                 <a th:href="@{'/criminals/delete/' + ${criminal.id}}" onclick="return confirm('Delete this record?')">Delete</a>

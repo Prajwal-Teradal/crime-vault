@@ -1,6 +1,8 @@
 package com.crimevault.crimevault.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import java.time.LocalDate;
 
 @Entity
@@ -16,8 +18,9 @@ public class Evidence {
     private String description;
     private LocalDate collectedDate;
 
-    @ManyToOne
-    @JoinColumn(name = "case_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "case_id", referencedColumnName = "id", nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private CrimeCase associatedCrimeCase;
 
     private String filePath; // Optional: for file uploads

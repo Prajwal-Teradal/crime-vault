@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Case Details | CrimeVault</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f9fafc;
+            margin: 0;
+        }
+
+        .page-container {
+            padding: 80px;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+
+        .section h2 {
+            margin-top: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .thumbnail {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+
+        .actions {
+            margin-top: 20px;
+        }
+
+        .actions a {
+            display: inline-block;
+            margin-right: 10px;
+            padding: 8px 15px;
+            background-color: #007bff;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .actions a:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<div class="page-container">
+    <div class="section">
+        <h1 th:text="${crimeCase.title}"></h1>
+        <p><strong>Case ID:</strong> <span th:text="${crimeCase.id}"></span></p>
+        <p><strong>Crime Type:</strong> <span th:text="${crimeCase.crimeType}"></span></p>
+        <p><strong>Description:</strong> <span th:text="${crimeCase.description}"></span></p>
+        <p><strong>Date of Crime:</strong> <span th:text="${crimeCase.crimeDate}"></span></p>
+        <p><strong>Date Reported:</strong> <span th:text="${crimeCase.dateReported}"></span></p>
+        <p><strong>Location:</strong> <span th:text="${crimeCase.location}"></span></p>
+        <p><strong>Status:</strong> <span th:text="${crimeCase.status}"></span></p>
+        <p><strong>Assigned Officer:</strong>
+            <span th:if="${crimeCase.assignedPoliceOfficer != null}">
+                <a th:href="@{'/police/edit/' + ${crimeCase.assignedPoliceOfficer.id}}"
+                   th:text="${crimeCase.assignedPoliceOfficer.name + ' (' + crimeCase.assignedPoliceOfficer.rank + ')'}"></a>
+            </span>
+            <span th:if="${crimeCase.assignedPoliceOfficer == null}">Unassigned</span>
+        </p>
+        <div class="actions">
+            <a th:href="@{'/case/edit/' + ${crimeCase.id}}">Edit Case</a>
+            <a th:href="@{'/evidence/add?(caseId=' + ${crimeCase.id} + ')'}">Add Evidence</a>
+            <a th:href="@{'/court/add?(caseId=' + ${crimeCase.id} + ')'}">Add Hearing</a>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Criminals</h2>
+        <table th:if="${!crimeCase.associatedCriminals.isEmpty()}">
+            <thead>
+            <tr>
+                <th>Photo</th>
+                <th>Name</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="criminal : ${crimeCase.associatedCriminals}">
+                <td>
+                    <img th:if="${criminal.photoPath != null}"
+                         th:src="@{'/uploads/' + ${criminal.photoPath}}"
+                         alt="Criminal Photo" class="thumbnail">
+                    <span th:if="${criminal.photoPath == null}">N/A</span>
+                </td>
+                <td th:text="${criminal.name}"></td>
+                <td th:text="${criminal.status}"></td>
+                <td>
+                    <a th:href="@{'/criminals/edit/' + ${criminal.id}}">Edit</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${crimeCase.associatedCriminals.isEmpty()}">No criminals linked to this case.</p>
+    </div>
+
+    <div class="section">
+        <h2>Victims</h2>
+        <table th:if="${!crimeCase.victims.isEmpty()}">
+            <thead>
+            <tr>
+                <th>Photo</th>
+                <th>Name</th>
+                <th>Contact</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="victim : ${crimeCase.victims}">
+                <td>
+                    <img th:if="${victim.photoPath != null}"
+                         th:src="@{'/uploads/' + ${victim.photoPath}}"
+                         alt="Victim Photo" class="thumbnail">
+                    <span th:if="${victim.photoPath == null}">N/A</span>
+                </td>
+                <td th:text="${victim.name}"></td>
+                <td th:text="${victim.contact}"></td>
+                <td>
+                    <a th:href="@{'/victim/edit/' + ${victim.id}}">Edit</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${crimeCase.victims.isEmpty()}">No victims linked to this case.</p>
+    </div>
+
+    <div class="section">
+        <h2>Evidence</h2>
+        <table th:if="${!crimeCase.evidence.isEmpty()}">
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Collected Date</th>
+                <th>File</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${crimeCase.evidence}">
+                <td th:text="${item.name}"></td>
+                <td th:text="${item.type}"></td>
+                <td th:text="${item.collectedDate}"></td>
+                <td>
+                    <img th:if="${item.filePath != null && item.type == 'Photo'}"
+                         th:src="@{'/uploads/' + ${item.filePath}}"
+                         alt="Evidence Photo" class="thumbnail">
+                    <a th:if="${item.filePath != null && item.type != 'Photo'}"
+                       th:href="@{'/uploads/' + ${item.filePath}}" target="_blank">View File</a>
+                    <span th:if="${item.filePath == null}">No file</span>
+                </td>
+                <td>
+                    <a th:href="@{'/evidence/edit/' + ${item.id}}">Edit</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${crimeCase.evidence.isEmpty()}">No evidence recorded for this case.</p>
+    </div>
+
+    <div class="section">
+        <h2>Court Hearings</h2>
+        <table th:if="${!crimeCase.courtHearings.isEmpty()}">
+            <thead>
+            <tr>
+                <th>Date</th>
+                <th>Judge</th>
+                <th>Status</th>
+                <th>Case Outcome</th>
+                <th>Verdict</th>
+                <th>Report</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="hearing : ${crimeCase.courtHearings}">
+                <td th:text="${hearing.hearingDate}"></td>
+                <td th:text="${hearing.judgeName}"></td>
+                <td th:text="${hearing.status}"></td>
+                <td th:text="${hearing.caseOutcome}"></td>
+                <td th:text="${hearing.verdict}"></td>
+                <td>
+                    <a th:if="${hearing.reportPath != null}"
+                       th:href="@{'/uploads/' + ${hearing.reportPath}}" target="_blank">Download</a>
+                    <span th:if="${hearing.reportPath == null}">No report</span>
+                </td>
+                <td>
+                    <a th:href="@{'/court/edit/' + ${hearing.id}}">Edit</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${crimeCase.courtHearings.isEmpty()}">No hearings scheduled.</p>
+    </div>
+</div>
+
+<div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>
+

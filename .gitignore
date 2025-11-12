@@ -38,3 +38,6 @@ src/main/resources/application.properties
 ### OS Files ###
 .DS_Store
 Thumbs.db
+
+### Uploaded Files ###
+uploads/

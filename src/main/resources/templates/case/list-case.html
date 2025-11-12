@@ -14,6 +14,42 @@
             padding: 80px;
         }
 
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .filters label {
+            font-weight: bold;
+            display: block;
+        }
+
+        .filters input, .filters select {
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            width: 200px;
+        }
+
+        .filters button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .filters button:hover {
+            background-color: #0056b3;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -71,6 +107,38 @@
     <h1>Crime Cases</h1>
     <a th:href="@{/case/add}" class="add-button">+ Add New Case</a>
 
+    <form class="filters" method="get" th:action="@{/case/list}">
+        <div>
+            <label for="keyword">Keyword</label>
+            <input id="keyword" type="text" name="keyword" th:value="${keywordFilter}" placeholder="Title or description">
+        </div>
+        <div>
+            <label for="crimeType">Crime Type</label>
+            <input id="crimeType" type="text" name="crimeType" th:value="${crimeTypeFilter}">
+        </div>
+        <div>
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                <option value="">All Statuses</option>
+                <option value="Open" th:selected="${statusFilter == 'Open'}">Open</option>
+                <option value="Under Investigation" th:selected="${statusFilter == 'Under Investigation'}">Under Investigation</option>
+                <option value="Evidence Collected" th:selected="${statusFilter == 'Evidence Collected'}">Evidence Collected</option>
+                <option value="Resolved" th:selected="${statusFilter == 'Resolved'}">Resolved</option>
+            </select>
+        </div>
+        <div>
+            <label for="reportedStart">Reported From</label>
+            <input id="reportedStart" type="date" name="reportedStart" th:value="${reportedStartFilter}">
+        </div>
+        <div>
+            <label for="reportedEnd">Reported To</label>
+            <input id="reportedEnd" type="date" name="reportedEnd" th:value="${reportedEndFilter}">
+        </div>
+        <div>
+            <button type="submit">Search</button>
+        </div>
+    </form>
+
     <table>
         <thead>
         <tr>
@@ -85,6 +153,9 @@
         </tr>
         </thead>
         <tbody>
+        <tr th:if="${cases.isEmpty()}">
+            <td colspan="8">No cases found.</td>
+        </tr>
         <tr th:each="case : ${cases}">
             <td th:text="${case.id}"></td>
             <td th:text="${case.title}"></td>
@@ -94,6 +165,7 @@
             <td th:text="${case.status}"></td>
             <td th:text="${case.assignedPoliceOfficer != null ? case.assignedPoliceOfficer.name : 'N/A'}"></td>
             <td>
+                <a th:href="@{'/case/view/' + ${case.id}}">View</a> |
                 <a th:href="@{'/case/edit/' + ${case.id}}">Edit</a> |
                 <a th:href="@{'/case/delete/' + ${case.id}}" onclick="return confirm('Delete this case?')">Delete</a>
             </td>

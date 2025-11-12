@@ -46,6 +46,20 @@
         button:hover {
             background-color: #0056b3;
         }
+
+        .error {
+            color: #dc3545;
+            margin-top: 10px;
+        }
+
+        .preview img {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            margin-top: 10px;
+        }
     </style>
 </head>
 <body>
@@ -54,7 +68,9 @@
 <div class="page-container">
     <h1 th:text="${victim.id == null} ? 'Add New Victim' : 'Edit Victim'"></h1>
 
-    <form th:action="@{/victim/add}" th:object="${victim}" method="post">
+    <div class="error" th:if="${uploadError}" th:text="${uploadError}"></div>
+
+    <form th:action="@{/victim/add}" th:object="${victim}" method="post" enctype="multipart/form-data">
         <input type="hidden" th:field="*{id}" />
 
         <label>Name:</label>
@@ -75,6 +91,12 @@
 
         <label>Address:</label>
         <textarea th:field="*{address}" required></textarea>
+
+        <label>Photo:</label>
+        <input type="file" name="photoFile" accept="image/*">
+        <div class="preview" th:if="${victim.photoPath != null}">
+            <img th:src="@{'/uploads/' + ${victim.photoPath}}" alt="Current photo">
+        </div>
 
         <button type="submit">Save Victim</button>
     </form>

@@ -46,6 +46,16 @@
         button:hover {
             background-color: #0056b3;
         }
+
+        .error {
+            color: #dc3545;
+            margin-top: 10px;
+        }
+
+        .preview a {
+            display: inline-block;
+            margin-top: 8px;
+        }
     </style>
 </head>
 <body>
@@ -54,17 +64,19 @@
 <div class="page-container">
     <h1 th:text="${hearing.id == null} ? 'Add New Court Hearing' : 'Edit Court Hearing'"></h1>
 
-    <form th:action="${hearing.id == null ? '/court/add' : '/court/update/' + hearing.id}" 
-          th:object="${hearing}" method="post">
+    <div class="error" th:if="${uploadError}" th:text="${uploadError}"></div>
+
+    <form th:action="${hearing.id == null ? '/court/add' : '/court/update/' + hearing.id}"
+          th:object="${hearing}" method="post" enctype="multipart/form-data">
         <input type="hidden" th:field="*{id}" />
 
         <label>Crime Case:</label>
         <select name="caseId" required>
             <option value="">Select Case</option>
-            <option th:each="case : ${cases}" 
-                    th:value="${case.id}" 
+            <option th:each="case : ${cases}"
+                    th:value="${case.id}"
                     th:text="${case.title + ' (ID: ' + case.id + ')'}"
-                    th:selected="${hearing.crimeCase != null && hearing.crimeCase.id == case.id}"></option>
+                    th:selected="${(hearing.crimeCase != null && hearing.crimeCase.id == case.id) || (selectedCaseId != null && selectedCaseId == case.id)}"></option>
         </select>
 
         <label>Court Name:</label>
@@ -76,18 +88,32 @@
         <label>Hearing Date:</label>
         <input type="date" th:field="*{hearingDate}" required>
 
-        <label>Verdict:</label>
-        <input type="text" th:field="*{verdict}" placeholder="Leave empty if pending">
-
-        <label>Remarks:</label>
-        <textarea th:field="*{remarks}" rows="4"></textarea>
-
         <label>Status:</label>
         <select th:field="*{status}" required>
             <option value="Scheduled">Scheduled</option>
             <option value="Completed">Completed</option>
             <option value="Postponed">Postponed</option>
         </select>
+
+        <label>Case Outcome:</label>
+        <select th:field="*{caseOutcome}" required>
+            <option value="Pending">Pending</option>
+            <option value="Guilty">Guilty</option>
+            <option value="Not Guilty">Not Guilty</option>
+            <option value="Mistrial">Mistrial</option>
+        </select>
+
+        <label>Verdict:</label>
+        <input type="text" th:field="*{verdict}" placeholder="Leave empty if pending">
+
+        <label>Remarks:</label>
+        <textarea th:field="*{remarks}" rows="4"></textarea>
+
+        <label>Upload Hearing Report (PDF):</label>
+        <input type="file" name="reportFile" accept="application/pdf">
+        <div class="preview" th:if="${hearing.reportPath != null}">
+            <a th:href="@{'/uploads/' + ${hearing.reportPath}}" target="_blank">View current report</a>
+        </div>
 
         <button type="submit">Save Hearing</button>
     </form>

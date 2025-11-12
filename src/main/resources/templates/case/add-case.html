@@ -58,6 +58,10 @@
 <div class="page-container">
     <h1 th:text="${crimeCase.id == null} ? 'Add New Crime Case' : 'Edit Crime Case'"></h1>
 
+    <div th:if="${error}" style="color: red; background: #ffe6e6; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+        <strong>Error:</strong> <span th:text="${error}"></span>
+    </div>
+
     <form th:action="${crimeCase.id == null ? '/case/add' : '/case/update/' + crimeCase.id}" 
           th:object="${crimeCase}" method="post">
         <input type="hidden" th:field="*{id}" />
@@ -88,8 +92,8 @@
             <option value="Resolved">Resolved</option>
         </select>
 
-        <label>Assigned Police Officer:</label>
-        <select name="officerId">
+        <label>Assigned Police Officer: <span style="color: red;">*</span></label>
+        <select name="officerId" required>
             <option value="">Select Officer</option>
             <option th:each="officer : ${officers}" 
                     th:value="${officer.id}" 

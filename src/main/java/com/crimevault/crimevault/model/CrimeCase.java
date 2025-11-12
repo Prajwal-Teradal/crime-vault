@@ -1,6 +1,8 @@
 package com.crimevault.crimevault.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
@@ -21,30 +23,34 @@ public class CrimeCase {
     private String location;
     private String status; // e.g., "Open", "Under Investigation", "Evidence Collected", "Resolved"
 
-    @ManyToOne
-    @JoinColumn(name = "officer_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "officer_id", 
+                referencedColumnName = "id", 
+                foreignKey = @ForeignKey(name = "FK_crime_cases_officer_id"),
+                nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private PoliceOfficer assignedPoliceOfficer;
 
-    @ManyToMany
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(
             name = "criminal_case",
-            joinColumns = @JoinColumn(name = "case_id"),
-            inverseJoinColumns = @JoinColumn(name = "criminal_id")
+            joinColumns = @JoinColumn(name = "case_id", referencedColumnName = "id"),
+            inverseJoinColumns = @JoinColumn(name = "criminal_id", referencedColumnName = "id")
     )
     private Set<Criminal> associatedCriminals = new HashSet<>();
 
-    @ManyToMany
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(
             name = "victim_case",
-            joinColumns = @JoinColumn(name = "case_id"),
-            inverseJoinColumns = @JoinColumn(name = "victim_id")
+            joinColumns = @JoinColumn(name = "case_id", referencedColumnName = "id"),
+            inverseJoinColumns = @JoinColumn(name = "victim_id", referencedColumnName = "id")
     )
     private Set<Victim> victims = new HashSet<>();
 
-    @OneToMany(mappedBy = "crimeCase", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "crimeCase", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<CourtHearing> courtHearings = new HashSet<>();
 
-    @OneToMany(mappedBy = "associatedCrimeCase", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "associatedCrimeCase", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Evidence> evidence = new HashSet<>();
 
     // Constructors

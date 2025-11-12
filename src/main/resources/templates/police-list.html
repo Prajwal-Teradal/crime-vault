@@ -15,6 +15,42 @@
             padding: 80px;
         }
 
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .filters label {
+            font-weight: bold;
+            display: block;
+        }
+
+        .filters input {
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            width: 200px;
+        }
+
+        .filters button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .filters button:hover {
+            background-color: #0056b3;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -72,6 +108,20 @@
     <h1>Police Officers</h1>
     <a th:href="@{/police/add}" class="add-button">+ Add New Officer</a>
 
+    <form class="filters" method="get" th:action="@{/police/list}">
+        <div>
+            <label for="name">Name</label>
+            <input id="name" type="text" name="name" th:value="${nameFilter}">
+        </div>
+        <div>
+            <label for="rank">Rank</label>
+            <input id="rank" type="text" name="rank" th:value="${rankFilter}">
+        </div>
+        <div>
+            <button type="submit">Search</button>
+        </div>
+    </form>
+
     <table>
         <thead>
         <tr>
@@ -84,6 +134,9 @@
         </tr>
         </thead>
         <tbody>
+        <tr th:if="${policeOfficers.isEmpty()}">
+            <td colspan="6">No officers found.</td>
+        </tr>
         <tr th:each="officer : ${policeOfficers}">
             <td th:text="${officer.id}"></td>
             <td th:text="${officer.name}"></td>

@@ -14,6 +14,42 @@
             padding: 80px;
         }
 
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .filters label {
+            font-weight: bold;
+            display: block;
+        }
+
+        .filters input, .filters select {
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            width: 200px;
+        }
+
+        .filters button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .filters button:hover {
+            background-color: #0056b3;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -71,28 +107,69 @@
     <h1>Court Hearings</h1>
     <a th:href="@{/court/add}" class="add-button">+ Add New Hearing</a>
 
+    <form class="filters" method="get" th:action="@{/court/list}">
+        <div>
+            <label for="caseId">Case</label>
+            <select id="caseId" name="caseId">
+                <option value="">All Cases</option>
+                <option th:each="case : ${cases}"
+                        th:value="${case.id}"
+                        th:text="${case.title + ' (ID: ' + case.id + ')'}"
+                        th:selected="${caseFilter != null && case.id == caseFilter}"></option>
+            </select>
+        </div>
+        <div>
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                <option value="">All Statuses</option>
+                <option value="Scheduled" th:selected="${statusFilter == 'Scheduled'}">Scheduled</option>
+                <option value="Completed" th:selected="${statusFilter == 'Completed'}">Completed</option>
+                <option value="Postponed" th:selected="${statusFilter == 'Postponed'}">Postponed</option>
+            </select>
+        </div>
+        <div>
+            <label for="date">Hearing Date</label>
+            <input id="date" type="date" name="date" th:value="${dateFilter}">
+        </div>
+        <div>
+            <button type="submit">Search</button>
+        </div>
+    </form>
+
     <table>
         <thead>
         <tr>
-            <th>ID</th>
             <th>Case</th>
-            <th>Court Name</th>
-            <th>Judge Name</th>
+            <th>Court</th>
+            <th>Judge</th>
             <th>Hearing Date</th>
-            <th>Verdict</th>
             <th>Status</th>
+            <th>Case Outcome</th>
+            <th>Report</th>
             <th>Actions</th>
         </tr>
         </thead>
         <tbody>
+        <tr th:if="${hearings.isEmpty()}">
+            <td colspan="8">No hearings found.</td>
+        </tr>
         <tr th:each="hearing : ${hearings}">
-            <td th:text="${hearing.id}"></td>
-            <td th:text="${hearing.crimeCase != null ? hearing.crimeCase.title : 'N/A'}"></td>
+            <td>
+                <a th:if="${hearing.crimeCase != null}"
+                   th:href="@{'/case/view/' + ${hearing.crimeCase.id}}"
+                   th:text="${hearing.crimeCase.title}"></a>
+                <span th:if="${hearing.crimeCase == null}">N/A</span>
+            </td>
             <td th:text="${hearing.courtName}"></td>
             <td th:text="${hearing.judgeName}"></td>
             <td th:text="${hearing.hearingDate}"></td>
-            <td th:text="${hearing.verdict != null ? hearing.verdict : 'Pending'}"></td>
             <td th:text="${hearing.status}"></td>
+            <td th:text="${hearing.caseOutcome}"></td>
+            <td>
+                <a th:if="${hearing.reportPath != null}"
+                   th:href="@{'/uploads/' + ${hearing.reportPath}}" target="_blank">Download</a>
+                <span th:if="${hearing.reportPath == null}">No report</span>
+            </td>
             <td>
                 <a th:href="@{'/court/edit/' + ${hearing.id}}">Edit</a> |
                 <a th:href="@{'/court/delete/' + ${hearing.id}}" onclick="return confirm('Delete this hearing?')">Delete</a>

@@ -17,6 +17,7 @@ public class Victim {
     private String gender;
     private String address;
     private String contact;
+    private String photoPath;
 
     @ManyToMany(mappedBy = "victims")
     private Set<CrimeCase> crimeCases = new HashSet<>();
@@ -80,6 +81,14 @@ public class Victim {
 
     public void setContact(String contact) {
         this.contact = contact;
+    }
+
+    public String getPhotoPath() {
+        return photoPath;
+    }
+
+    public void setPhotoPath(String photoPath) {
+        this.photoPath = photoPath;
     }
 
     public Set<CrimeCase> getCrimeCases() {

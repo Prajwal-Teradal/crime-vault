@@ -46,6 +46,20 @@
         button:hover {
             background-color: #0056b3;
         }
+
+        .error {
+            color: #dc3545;
+            margin-top: 10px;
+        }
+
+        .preview img {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            margin-top: 10px;
+        }
     </style>
 </head>
 <body>
@@ -54,17 +68,19 @@
 <div class="page-container">
     <h1 th:text="${evidence.id == null} ? 'Add New Evidence' : 'Edit Evidence'"></h1>
 
-    <form th:action="${evidence.id == null ? '/evidence/add' : '/evidence/update/' + evidence.id}" 
-          th:object="${evidence}" method="post">
+    <div class="error" th:if="${uploadError}" th:text="${uploadError}"></div>
+
+    <form th:action="${evidence.id == null ? '/evidence/add' : '/evidence/update/' + evidence.id}"
+          th:object="${evidence}" method="post" enctype="multipart/form-data">
         <input type="hidden" th:field="*{id}" />
 
         <label>Crime Case:</label>
         <select name="caseId" required>
             <option value="">Select Case</option>
-            <option th:each="case : ${cases}" 
-                    th:value="${case.id}" 
+            <option th:each="case : ${cases}"
+                    th:value="${case.id}"
                     th:text="${case.title + ' (ID: ' + case.id + ')'}"
-                    th:selected="${evidence.associatedCrimeCase != null && evidence.associatedCrimeCase.id == case.id}"></option>
+                    th:selected="${(evidence.associatedCrimeCase != null && evidence.associatedCrimeCase.id == case.id) || (selectedCaseId != null && selectedCaseId == case.id)}"></option>
         </select>
 
         <label>Evidence Name:</label>
@@ -84,6 +100,13 @@
 
         <label>Collected Date:</label>
         <input type="date" th:field="*{collectedDate}" required>
+
+        <label>Upload File:</label>
+        <input type="file" name="evidenceFile" accept="image/*,.pdf,.doc,.docx,.txt,.mp4,.avi">
+        <div class="preview" th:if="${evidence.filePath != null}">
+            <img th:if="${evidence.type == 'Photo'}" th:src="@{'/uploads/' + ${evidence.filePath}}" alt="Current file">
+            <a th:if="${evidence.type != 'Photo'}" th:href="@{'/uploads/' + ${evidence.filePath}}" target="_blank">View current file</a>
+        </div>
 
         <button type="submit">Save Evidence</button>
     </form>
