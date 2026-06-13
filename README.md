@@ -139,15 +139,7 @@ The system includes 6 main entities:
 - Automatically updates case status to "Evidence Collected" when evidence is added
 - Link evidence to specific cases
 
-## 🤝 Contributing
 
-This is a DBMS Mini Project for 4th Semester. Contributions and suggestions are welcome!
-
-## 👤 Developer
-
-**Prajwal**
-- Semester: 4th Sem
-- Project: DBMS Mini Project
 
 ## 📄 License
 
